@@ -10,15 +10,20 @@ async function fetchWithProgress(url, onProgress) {
   if (!res.ok) throw new Error(`${url} : HTTP ${res.status}`);
   const total = Number(res.headers.get('content-length')) || 0;
   if (!res.body || !total) { onProgress?.(60); return new Uint8Array(await res.arrayBuffer()); }
+  // GitHub Pages sert le fichier en gzip : Content-Length = taille COMPRESSÉE, le flux décodé est plus gros.
+  // On accumule donc les morceaux au lieu de pré-allouer, et la progression est seulement indicative.
   const reader = res.body.getReader();
-  const buf = new Uint8Array(total);
+  const chunks = [];
   let got = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    buf.set(value, got); got += value.length;
-    onProgress?.((got / total) * 90);
+    chunks.push(value); got += value.length;
+    onProgress?.(Math.min(90, (got / total) * 90));
   }
+  const buf = new Uint8Array(got);
+  let off = 0;
+  for (const c of chunks) { buf.set(c, off); off += c.length; }
   return buf;
 }
 
