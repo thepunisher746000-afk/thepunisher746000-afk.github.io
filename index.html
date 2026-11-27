@@ -31,7 +31,8 @@
       <a href="#autel"><b>02</b> 3DGS</a>
       <a href="#forge"><b>03</b> Procédural</a>
       <a href="#ossuaire"><b>04</b> MeshAPI</a>
-      <a href="#contact"><b>05</b> Contact</a>
+      <a href="#arene"><b>05</b> Jeu</a>
+      <a href="#contact"><b>06</b> Contact</a>
     </nav>
   </header>
 
@@ -129,17 +130,6 @@
           <button class="btn" id="mg-rand">🎲 Graine</button>
           <button class="btn" id="mg-png">PNG</button>
         </div>
-        <details class="fixes">
-          <summary>Ce que j'ai corrigé dans le code C++</summary>
-          <ul>
-            <li><b>Hash Perlin</b> : <code>reinterpret_cast&lt;uint32_t*&gt;</code> d'un <code>double</code> (comportement indéfini, ne lit que les bits bas de la mantisse) → hash entier sur coordonnées quantifiées.</li>
-            <li><b>Poids de Lagrange</b> : <code>num</code>/<code>den</code> étaient écrasés à chaque tour au lieu d'être multipliés → produits Π.</li>
-            <li><b>Contradictions WFC</b> : repli incohérent (<code>y &lt; 25</code> en dur ici, <code>y &lt; width/2</code> là) → <code>y &lt; height/2</code> partout.</li>
-            <li><b>Collapse</b> : prenait toujours <code>possibilites[0]</code> (la graine n'influençait pas la WFC) → tirage pondéré par la graine.</li>
-            <li><b>Blue-noise</b> : points tirés dans un carré <code>max(w,h)²</code> puis rognés (points perdus si non carré) → mise à l'échelle par axe.</li>
-            <li><b>Perf</b> : recalcul global de toutes les cellules à chaque itération (O(n²)) + <code>std::map</code> indexée par des flottants → propagation seule, cellules indexées par entier.</li>
-          </ul>
-        </details>
         <a class="btn small" href="https://gitlab.com/alorad/projet8" target="_blank" rel="noopener">Code source</a>
       </aside>
       <div class="stage map-stage">
@@ -178,17 +168,6 @@
         <p class="hint">Cliquer sur le maillage pour placer l'observateur (ou la source).</p>
         <label class="file">Charger un .off / .obj <input type="file" id="ma-file" accept=".off,.obj"></label>
         <div class="legend"><span>min</span><i class="ramp"></i><span>max</span></div>
-        <details class="fixes">
-          <summary>Pourquoi un portage JS et pas du WASM ?</summary>
-          <p>Compiler CGAL en WebAssembly embarque Boost et GMP : plusieurs Mo à télécharger, pour des systèmes qui n'utilisent
-            que l'adjacence, des centroïdes et des rayons. Le portage garde la même architecture (Mesh / MeshManager / ISystem / AST)
-            mais stocke chaque composant dans un <code>Float32Array</code> colonne plutôt que dans une
-            <code>unordered_map&lt;EntityID, variant&gt;</code>, construit un BVH à plat pour les rayons et tourne dans un
-            Worker : l'interface ne bloque jamais, pour ~15 Ko de code.</p>
-          <p><b>Corrigé au passage</b> : le générateur d'haltère de <code>generate_dumbbell.cpp</code> raccordait l'anneau du tube
-            (rayon r) directement à l'équateur de la sphère (rayon R). On obtenait des cônes, pas des sphères. Les calottes partent
-            maintenant de la latitude où la sphère a le rayon du tube.</p>
-        </details>
         <a class="btn small" href="https://gitlab.com/alorad/randomgenapi" target="_blank" rel="noopener">Code source</a>
       </aside>
       <div class="stage" id="mesh-stage">
@@ -201,13 +180,39 @@
     </div>
   </section>
 
+  <!-- ═══════════════════════════ JEU ═══════════════════════════ -->
+  <section id="arene" class="section demo">
+    <h2 class="sec-title"><span class="track">05</span> Impossible Battle Boss <small>jouable</small></h2>
+    <div class="demo-grid">
+      <aside class="panel">
+        <h3>Survivre le plus longtemps possible</h3>
+        <p>Le boss ne peut pas mourir. Il frappe la zone où tu te trouves ou invoque des boules de feu qui te traquent.
+          Un coup de marteau les détruit. Tomber dans la fosse coûte un point de vie.</p>
+        <ul class="stats">
+          <li><span>Bouger</span>Q / D ou ← →</li>
+          <li><span>Sauter</span>Z, Espace ou ↑</li>
+          <li><span>Frapper</span>clic, J ou X</li>
+        </ul>
+        <p class="hint">Version web allégée du jeu C++ / olcPixelGameEngine : même arène, mêmes sprites, même IA du boss
+          et des minions (A*), sans le menu.</p>
+        <a class="btn small" href="https://github.com/Zaynn-lea/impossible_battle_boss" target="_blank" rel="noopener">Code source</a>
+      </aside>
+      <div class="stage ibb-stage" id="ibb-stage">
+        <div class="summon" data-for="ibb">
+          <img src="assets/sprites/idle.gif" alt="" class="px">
+          <button class="btn btn-blood">Lancer la partie <small>(0,4 Mo)</small></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ═══════════════════════════ CONTACT ═══════════════════════════ -->
   <footer id="contact" class="section">
-    <h2 class="sec-title"><span class="track">05</span> Contact</h2>
+    <h2 class="sec-title"><span class="track">06</span> Contact</h2>
     <div class="footer-grid">
       <img src="assets/sprites/rampant.gif" alt="" class="px crawler" aria-hidden="true">
       <div>
-        <p class="big">Un projet, un stage, un boss à dessiner ?</p>
+        <p class="big">Pour un projet ou un stage, écris-moi sur GitHub ou GitLab.</p>
         <div class="cta">
           <a class="btn btn-blood" href="https://github.com/thepunisher746000-afk" target="_blank" rel="noopener">GitHub · thepunisher746000-afk</a>
           <a class="btn" href="https://gitlab.com/alorad" target="_blank" rel="noopener">GitLab · alorad</a>

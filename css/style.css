@@ -94,7 +94,7 @@ code { font-family: var(--f-body); color: var(--gold); background: rgba(0,0,0,.4
 .cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
 .hero-skel { position: absolute; left: 6%; bottom: 96px; width: 138px; }
 .hero-reaper { position: absolute; right: 7%; bottom: 100px; width: 128px; transform: scaleX(-1); }
-#lava { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 110px; }
+#lava { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 170px; }
 
 /* ═══ Boutons ═══ */
 .btn {
@@ -185,6 +185,17 @@ input[type=file] { font-size: 15px; }
 
 .map-stage { display: grid; place-items: center; background: #05040a; min-height: 0; align-self: start; }
 .map-stage canvas#map { position: static; width: 100%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; }
+
+.ibb-stage { min-height: 0; aspect-ratio: 4 / 3; align-self: start; }
+.stage canvas.ibb-canvas { image-rendering: pixelated; outline: none; cursor: crosshair; }
+.ibb-touch { display: none; }
+@media (pointer: coarse) {
+  .ibb-touch { display: flex; position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; gap: 8px; padding: 8px; }
+  .ibb-touch span { flex: 1; }
+  .ibb-touch button { width: 56px; height: 56px; font-size: 26px; color: var(--bone); background: rgba(0,0,0,.55);
+    border: 2px solid var(--stone); touch-action: none; user-select: none; }
+}
+#lava { pointer-events: none; }
 
 .legend { display: flex; align-items: center; gap: 8px; font: 14px var(--f-px); color: var(--muted); margin: 10px 0; }
 .legend .ramp { flex: 1; height: 12px; background: linear-gradient(90deg, #0b0710, #3a0509, #c0141f, #ff6a13, #f6c544, #efdcb8); }

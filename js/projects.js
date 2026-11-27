@@ -35,6 +35,7 @@ export const PROJECTS = [
     cat: ['jeu'],
     img: 'assets/sprites/ibb_screenshot.png',
     imgClass: 'cover',
+    demo: '#arene',
     repos: [{ label: 'GitHub', url: 'https://github.com/Zaynn-lea/impossible_battle_boss' }],
   },
   {

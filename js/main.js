@@ -57,34 +57,110 @@ function embers() {
   if (!reduceMotion) tick();
 }
 
-/* ───────────── Lave du hero (pixel art animé) ───────────── */
+/* ───────────── Lave du hero : surface physique ─────────────
+   Surface = chaîne de ressorts (une colonne par pixel) avec propagation aux voisins, gouttes balistiques
+   qui retombent et perturbent la surface, bulles qui remontent et éclatent. La souris remue la lave,
+   un clic la fait gicler. */
 function lava() {
   const cv = $('#lava'), ctx = cv.getContext('2d');
-  const PX = 5;
-  let W, H, img;
-  const resize = () => { W = cv.width = Math.ceil(cv.clientWidth / PX); H = cv.height = Math.ceil(cv.clientHeight / PX); img = ctx.createImageData(W, H); };
+  const PX = 5, K = 0.02, DAMP = 0.035, SPREAD = 0.22, G = 0.045;
+  let W, H, REST, img, h, v, crust;
+  const drops = [], bubbles = [];
+  const resize = () => {
+    W = cv.width = Math.ceil(cv.clientWidth / PX); H = cv.height = Math.ceil(cv.clientHeight / PX);
+    REST = H - 14; img = ctx.createImageData(W, H);
+    h = new Float32Array(W); v = new Float32Array(W); crust = new Float32Array(W);
+  };
   resize(); addEventListener('resize', resize);
-  const pal = [[7, 6, 10], [58, 5, 9], [110, 10, 18], [192, 20, 31], [255, 106, 19], [246, 197, 68], [255, 240, 200]];
+  const pal = [[58, 5, 9], [110, 10, 18], [192, 20, 31], [255, 106, 19], [246, 197, 68], [255, 240, 200]];
+  const surf = (x) => REST + h[Math.max(0, Math.min(W - 1, x | 0))];
+
+  const splash = (x, force, n) => {
+    for (let k = -2; k <= 2; k++) { const i = (x | 0) + k; if (i >= 0 && i < W) v[i] += force * (1 - Math.abs(k) / 3); }
+    for (let k = 0; k < n; k++) drops.push({ x: x + (Math.random() - 0.5) * 3, y: surf(x) - 1,
+      vx: (Math.random() - 0.5) * 0.9, vy: -(0.6 + Math.random() * Math.min(2.2, Math.abs(force) * 0.5)), hot: 1 });
+  };
+
+  const step = () => {
+    // ressorts + amortissement
+    for (let x = 0; x < W; x++) { v[x] += -K * h[x] - DAMP * v[x]; h[x] += v[x]; crust[x] = Math.max(0, crust[x] - 0.01); }
+    // propagation : chaque colonne tire ses voisines (deux passes, gauche→droite puis droite→gauche)
+    for (let pass = 0; pass < 2; pass++) {
+      for (let x = 1; x < W; x++) { const d = SPREAD * (h[x] - h[x - 1]); v[x - 1] += d; v[x] -= d; }
+      for (let x = W - 2; x >= 0; x--) { const d = SPREAD * (h[x] - h[x + 1]); v[x + 1] += d; v[x] -= d; }
+    }
+    // gouttes
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const p = drops[i];
+      p.vy += G; p.x += p.vx; p.y += p.vy; p.hot -= 0.006;
+      if (p.x < 0 || p.x >= W) { drops.splice(i, 1); continue; }
+      if (p.vy > 0 && p.y >= surf(p.x)) { v[p.x | 0] += p.vy * 0.35; crust[p.x | 0] = 1; drops.splice(i, 1); }
+    }
+    // bulles
+    if (Math.random() < 0.04) bubbles.push({ x: Math.random() * W, y: H + 1, vy: 0.04 + Math.random() * 0.06, r: Math.random() < 0.3 ? 1 : 0 });
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i]; b.y -= b.vy; b.vy += 0.002;
+      if (b.y <= surf(b.x) + 1) { splash(b.x, -0.5 - b.r, 1 + b.r * 2 + (Math.random() * 2 | 0)); bubbles.splice(i, 1); }
+    }
+  };
+
   const draw = (t) => {
     const d = img.data;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const surf = H * 0.35 + Math.sin(x * 0.18 + t * 0.0015) * 2 + Math.sin(x * 0.07 - t * 0.001) * 3;
-      let v;
-      if (y < surf) v = 0;
-      else {
+    for (let x = 0; x < W; x++) {
+      const s = surf(x), slope = Math.abs(h[Math.min(W - 1, x + 1)] - h[Math.max(0, x - 1)]);
+      for (let y = 0; y < H; y++) {
+        const i = (y * W + x) * 4;
+        if (y < s - 0.5) { d[i + 3] = 0; continue; }
+        const depth = y - s;
         const n = Math.sin(x * 0.3 + t * 0.002) + Math.sin(y * 0.5 - t * 0.003 + x * 0.1) + Math.sin((x + y) * 0.15 + t * 0.001);
-        v = 1 + Math.max(0, Math.min(5, Math.floor((n + 3) / 6 * 4 + (y - surf < 2 ? 2 : 0))));
-        if ((x * 7 + y * 13) % 5 === 0 && v > 1) v -= 1;   // tramage ordonné
+        let c = Math.floor((n + 3) / 6 * 3.2);                  // 0..3 dans la masse
+        if (depth < 2) c += 2 + (slope > 0.6 ? 1 : 0);          // croûte brillante, plus vive là où ça bouge
+        if (depth < 1 && crust[x] > 0.3) c = 5;
+        if ((x * 7 + y * 13) % 5 === 0 && c > 0) c -= 1;        // tramage ordonné
+        const col = pal[Math.max(0, Math.min(5, c))];
+        d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
       }
-      const c = pal[v], i = (y * W + x) * 4;
-      d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
+    for (const b of bubbles) { if (b.y < surf(b.x) + 1) continue; ctx.fillStyle = '#f6c544'; ctx.fillRect(b.x | 0, b.y | 0, 1 + b.r, 1 + b.r); }
+    for (const p of drops) { ctx.fillStyle = p.hot > 0.7 ? '#fff0c8' : p.hot > 0.4 ? '#f6c544' : '#ff6a13'; ctx.fillRect(p.x | 0, p.y | 0, 1, 1); }
   };
-  const visible = { v: true };
-  new IntersectionObserver(([e]) => { visible.v = e.isIntersecting; }).observe(cv);
-  let last = 0;
-  const loop = (t) => { if (visible.v && t - last > 80) { draw(t); last = t; } requestAnimationFrame(loop); };
+
+  // interaction : la souris qui frôle la surface pousse la lave dans le sens du mouvement
+  const hero = $('#hero');
+  let lastP = null;
+  const toLava = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / PX, y: (e.clientY - r.top) / PX }; };
+  hero.addEventListener('pointermove', (e) => {
+    const p = toLava(e);
+    if (lastP && p.x >= 0 && p.x < W) {
+      const dy = p.y - lastP.y, dx = p.x - lastP.x, s = surf(p.x);
+      if (Math.abs(p.y - s) < 3) {
+        const i = p.x | 0; v[i] += Math.max(-3, Math.min(3, dy * 0.5));
+        const speed = Math.hypot(dx, dy);
+        if (speed > 2 && Math.random() < 0.5) splash(p.x, -0.3, 1 + (speed > 5 ? 2 : 0));
+      }
+    }
+    lastP = p;
+  });
+  hero.addEventListener('pointerleave', () => { lastP = null; });
+  hero.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('a, button')) return;
+    const p = toLava(e);
+    if (p.x >= 0 && p.x < W && p.y >= surf(p.x) - 4) splash(p.x, 3, 14);
+  });
+
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);
+  let acc = 0, last = performance.now();
+  const loop = (t) => {
+    if (visible) {
+      acc += Math.min(100, t - last);
+      while (acc >= 16.7) { step(); acc -= 16.7; }     // physique à pas fixe (60 Hz)
+      draw(t);
+    }
+    last = t;
+    requestAnimationFrame(loop);
+  };
   draw(0);
   if (!reduceMotion) requestAnimationFrame(loop);
 }
@@ -122,6 +198,10 @@ reveals();
 summon('splat', async (progress) => {
   const { mountSplat } = await import('./splat.js');
   await mountSplat($('#splat-stage'), 'assets/splat/a014.splat', progress);
+});
+summon('ibb', async (progress) => {
+  const { mountIBB } = await import('./ibb.js');
+  await mountIBB($('#ibb-stage'), progress);
 });
 summon('mesh', async (progress) => {
   const { mountMeshApi } = await import('./meshapi/view.js');
