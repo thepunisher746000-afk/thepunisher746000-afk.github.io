@@ -68,7 +68,15 @@ code { font-family: var(--f-body); color: var(--gold); background: rgba(0,0,0,.4
   display: grid; place-items: center; overflow: hidden; padding: 40px 20px 140px;
 }
 .hero-boss { position: absolute; inset: 0; display: grid; place-items: center; opacity: .38; filter: saturate(1.2) contrast(1.1); }
-.hero-boss img { width: min(1100px, 140vw); max-width: none; }
+.boss { position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  width: min(130vw, 110vh); aspect-ratio: 600 / 450; }
+.boss img { width: 100%; height: 100%; display: block; }
+/* flammes des yeux : planche de 6 images (fireHead-0..5 du jeu), boîte 229,26 146x34 sur 600x450 */
+.boss-fire { position: absolute; left: calc(229 / 600 * 100%); top: calc(26 / 450 * 100%);
+  width: calc(146 / 600 * 100%); height: calc(34 / 450 * 100%);
+  background: url(../assets/sprites/boss_fire.png) 0 0 / 600% 100% no-repeat;
+  animation: fire .6s steps(6) infinite; }
+@keyframes fire { to { background-position: 120% 0; } }
 .hero-boss::after { content: ""; position: absolute; inset: 0;
   background: radial-gradient(ellipse at center, transparent 20%, var(--void) 75%); }
 .hero-text { position: relative; text-align: center; max-width: 900px; }
@@ -105,9 +113,9 @@ code { font-family: var(--f-body); color: var(--gold); background: rgba(0,0,0,.4
 
 /* ═══ Sections ═══ */
 .section { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 72px 24px; }
-.sec-title { font: 400 clamp(40px, 6vw, 72px)/1 var(--f-metal); color: var(--bone); margin: 0 0 28px;
-  text-shadow: 0 4px 0 var(--blood-dd), 0 0 18px rgba(192, 20, 31, .5); }
-.sec-title .track { display: block; font: 600 16px var(--f-px); color: var(--blood); letter-spacing: 6px; text-shadow: none; }
+.sec-title { font: 700 clamp(32px, 4.5vw, 52px)/1.1 var(--f-px); color: var(--bone); margin: 0 0 28px;
+  text-shadow: 0 4px 0 var(--blood-dd); }
+.sec-title .track { display: block; font: 600 16px var(--f-px); color: var(--blood); letter-spacing: 4px; text-shadow: none; margin-bottom: 4px; }
 .sec-title small { font: 20px var(--f-body); color: var(--muted); text-shadow: none; margin-left: 10px; }
 
 /* ═══ Filtres + cartes ═══ */
@@ -200,5 +208,5 @@ label.file { cursor: pointer; }
 }
 @media (max-width: 640px) { .topbar nav { display: none; } body { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) {
-  .metal, .live { animation: none; } .reveal { opacity: 1; transform: none; transition: none; }
+  .metal, .live, .boss-fire { animation: none; } .reveal { opacity: 1; transform: none; transition: none; }
 }

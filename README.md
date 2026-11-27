@@ -23,7 +23,7 @@ Pas besoin d'en-têtes COOP/COEP : le visualiseur 3DGS détecte `crossOriginIsol
 ## Structure
 
 ```
-index.html            sections : hero, Bestiaire, Autel (3DGS), Forge (map), Ossuaire (MeshAPI), contact
+index.html            sections : hero, projets, 3DGS, génération procédurale, MeshAPI, contact
 css/style.css         palette, bordures « pixel », mise en page
 js/projects.js        ← LA liste des projets (titre, texte, tags, sprite, liens git) : éditer ici
 js/main.js            cartes, filtres, braises, lave, chargement paresseux des démos
@@ -44,7 +44,7 @@ assets/sprites/       sprites Aseprite + capture d'Impossible Battle Boss
   BVH à plat pour les rayons, calcul dans un Web Worker. Validé contre le test de `generate_dumbbell.cpp` :
   tube ≈ 0,20, sphère gauche jusqu'à 1,0, sphère droite plafonnée à 0,20 par le goulot.
   Non porté : la tétraédrisation CGAL Mesh_3 (BottleNeck sur 3-simplexes) ; c'est le mode Shrinking Ball sur faces qui tourne.
-- **Rendu 3D en demi-résolution** + `image-rendering: pixelated` pour l'Ossuaire : look pixel art et GPU ménagé.
+- **Rendu 3D en demi-résolution** + `image-rendering: pixelated` pour MeshAPI : look pixel art et GPU ménagé.
 
 ## Corrections apportées au code d'origine
 
