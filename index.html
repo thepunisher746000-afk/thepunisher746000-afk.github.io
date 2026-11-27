@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Noé Bezia — Forge, Os & Pixels</title>
+  <meta name="description" content="Portfolio de Noé Bezia : 3D Gaussian Splatting, génération procédurale, géométrie (CGAL), jeux en pixel art.">
+  <link rel="icon" href="assets/sprites/bouledefeu.gif">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.167.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.167.1/examples/jsm/",
+      "@mkkellogg/gaussian-splats-3d": "https://cdn.jsdelivr.net/npm/@mkkellogg/gaussian-splats-3d@0.4.7/build/gaussian-splats-3d.module.js",
+      "d3-delaunay": "https://cdn.jsdelivr.net/npm/d3-delaunay@6.0.4/+esm"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="embers" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <a class="brand" href="#hero"><img src="assets/sprites/bouledefeu.gif" alt="" class="px"> <span>N.BEZIA</span></a>
+    <nav>
+      <a href="#bestiaire"><b>I</b> Bestiaire</a>
+      <a href="#autel"><b>II</b> L'Autel</a>
+      <a href="#forge"><b>III</b> La Forge</a>
+      <a href="#ossuaire"><b>IV</b> L'Ossuaire</a>
+      <a href="#contact"><b>V</b> Invocation</a>
+    </nav>
+  </header>
+
+  <!-- ═══════════════════════════ HERO ═══════════════════════════ -->
+  <section id="hero">
+    <div class="hero-boss" aria-hidden="true"><img src="assets/sprites/bosiamain.gif" alt="" class="px"></div>
+    <div class="hero-text">
+      <p class="kicker">— Ingénieur informatique · Polytech Marseille —</p>
+      <h1 class="metal" data-text="Noé Bezia">Noé Bezia</h1>
+      <p class="tagline">Géométrie, Gaussian Splatting, génération procédurale<br>et jeux en pixel art, dessinés à la main.</p>
+      <div class="cta">
+        <a class="btn btn-blood" href="#bestiaire">⚔ Voir les projets</a>
+        <a class="btn" href="https://github.com/thepunisher746000-afk" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://gitlab.com/alorad" target="_blank" rel="noopener">GitLab</a>
+      </div>
+    </div>
+    <img src="assets/sprites/idle.gif" alt="Squelette au marteau (sprite maison)" class="px hero-skel">
+    <img src="assets/sprites/animation_faux_et_tourne.gif" alt="" class="px hero-reaper" aria-hidden="true">
+    <canvas id="lava" aria-hidden="true"></canvas>
+  </section>
+
+  <!-- ═══════════════════════════ BESTIAIRE ═══════════════════════════ -->
+  <section id="bestiaire" class="section">
+    <h2 class="sec-title"><span class="track">TRACK I</span> Le Bestiaire <small>tous les projets</small></h2>
+    <div class="filters" role="toolbar" aria-label="Filtrer les projets">
+      <button class="chip on" data-f="all">Tout</button>
+      <button class="chip" data-f="3d">3D / Géométrie</button>
+      <button class="chip" data-f="jeu">Jeux</button>
+      <button class="chip" data-f="vision">Vision</button>
+      <button class="chip" data-f="web">Web / Data</button>
+    </div>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <!-- ═══════════════════════════ 3DGS ═══════════════════════════ -->
+  <section id="autel" class="section demo">
+    <h2 class="sec-title"><span class="track">TRACK II</span> L'Autel des Gaussiennes <small>3DGS navigable</small></h2>
+    <div class="demo-grid">
+      <aside class="panel">
+        <h3>Salle A014, capturée puis allégée</h3>
+        <p>Une vraie salle de TP filmée au téléphone et reconstruite en <b>3D Gaussian Splatting</b>,
+          puis passée dans ma chaîne <code>3dgs-optimisation</code>.</p>
+        <ul class="stats">
+          <li><span>Original</span><b>517 513</b> gaussiennes · 122 Mo (.ply)</li>
+          <li><span>Ici</span><b>114 406</b> gaussiennes · 3,7 Mo (.splat)</li>
+          <li><span>Recette</span>nettoyage moyen (<code>clean.py</code>) puis élagage à 20 % par les vues caméra avec occultation (<code>prune.py</code>)</li>
+        </ul>
+        <div class="seg" role="radiogroup" aria-label="Navigation">
+          <button class="on" data-nav="orbite">Orbite</button>
+          <button data-nav="visite">Visite</button>
+        </div>
+        <p class="hint" id="splat-help">Glisser : tourner · Molette : zoom · Clic droit : déplacer.</p>
+        <p class="hint" id="splat-help-fp" hidden>Cliquer dans la scène puis Z/Q/S/D (ou WASD) pour marcher ·
+          E/C pour monter/descendre · glisser pour regarder · Maj : plus vite · molette : vitesse.</p>
+        <div class="row">
+          <button class="btn small" id="splat-prev" title="Position filmée précédente (P)">◀ Vue filmée</button>
+          <button class="btn small" id="splat-next" title="Position filmée suivante (N)">Suivante ▶</button>
+        </div>
+        <p class="hint">La reconstruction n'est fidèle que près des positions filmées : ces boutons y ramènent.</p>
+        <a class="btn small" href="https://github.com/thepunisher746000-afk/3dgs-optimisation" target="_blank" rel="noopener">Code source</a>
+      </aside>
+      <div class="stage" id="splat-stage" tabindex="0">
+        <div class="summon" data-for="splat">
+          <img src="assets/sprites/porte.png" alt="" class="px">
+          <button class="btn btn-blood">Ouvrir la porte <small>(3,7 Mo)</small></button>
+        </div>
+        <div class="hud" id="splat-hud"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ MAP ═══════════════════════════ -->
+  <section id="forge" class="section demo">
+    <h2 class="sec-title"><span class="track">TRACK III</span> La Forge des Mondes <small>Voronoï · Perlin · WFC</small></h2>
+    <div class="demo-grid">
+      <aside class="panel">
+        <h3>Coupe de terrain procédurale</h3>
+        <p>Portage navigateur de mon projet S8 : <b>échantillonnage blue-noise → diagramme de Voronoï →
+          bruit de Perlin sur les cellules → Wave Function Collapse</b> (air / terre / pierre). Le mode « relief »
+          ajoute un horizon fBm et transforme les grottes profondes en lave.</p>
+        <label>Graine <input type="number" id="mg-seed" value="1000" min="0"></label>
+        <label>Cellules <output id="mg-n-out">700</output>
+          <input type="range" id="mg-n" min="100" max="2000" step="50" value="700"></label>
+        <label>Relief <output id="mg-relief-out">0.6</output>
+          <input type="range" id="mg-relief" min="0" max="1" step="0.05" value="0.6"></label>
+        <label class="check"><input type="checkbox" id="mg-cells"> Afficher les cellules</label>
+        <label class="check"><input type="checkbox" id="mg-orig"> Algorithme S8 d'origine (sans relief)</label>
+        <div class="row">
+          <button class="btn btn-blood" id="mg-go">⚒ Forger</button>
+          <button class="btn" id="mg-rand">🎲 Graine</button>
+          <button class="btn" id="mg-png">PNG</button>
+        </div>
+        <details class="fixes">
+          <summary>Ce que j'ai corrigé dans le code C++</summary>
+          <ul>
+            <li><b>Hash Perlin</b> : <code>reinterpret_cast&lt;uint32_t*&gt;</code> d'un <code>double</code> (comportement indéfini, ne lit que les bits bas de la mantisse) → hash entier sur coordonnées quantifiées.</li>
+            <li><b>Poids de Lagrange</b> : <code>num</code>/<code>den</code> étaient écrasés à chaque tour au lieu d'être multipliés → produits Π.</li>
+            <li><b>Contradictions WFC</b> : repli incohérent (<code>y &lt; 25</code> en dur ici, <code>y &lt; width/2</code> là) → <code>y &lt; height/2</code> partout.</li>
+            <li><b>Collapse</b> : prenait toujours <code>possibilites[0]</code> (la graine n'influençait pas la WFC) → tirage pondéré par la graine.</li>
+            <li><b>Blue-noise</b> : points tirés dans un carré <code>max(w,h)²</code> puis rognés (points perdus si non carré) → mise à l'échelle par axe.</li>
+            <li><b>Perf</b> : recalcul global de toutes les cellules à chaque itération (O(n²)) + <code>std::map</code> indexée par des flottants → propagation seule, cellules indexées par entier.</li>
+          </ul>
+        </details>
+        <a class="btn small" href="https://gitlab.com/alorad/projet8" target="_blank" rel="noopener">Code source</a>
+      </aside>
+      <div class="stage map-stage">
+        <canvas id="map" width="320" height="180" class="px"></canvas>
+        <div class="hud" id="map-hud"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ MESHAPI ═══════════════════════════ -->
+  <section id="ossuaire" class="section demo">
+    <h2 class="sec-title"><span class="track">TRACK IV</span> L'Ossuaire <small>MeshAPI en direct</small></h2>
+    <div class="demo-grid">
+      <aside class="panel">
+        <h3>MeshAPI : des composants sur les simplexes</h3>
+        <p>Mon API de stage (C++20 / CGAL) attache des <b>composants</b> aux faces d'un maillage et les calcule avec des
+          <b>systèmes</b> composables par un <b>AST</b>. Ici, le cœur est porté en JS dans un Web Worker.</p>
+        <label>Maillage
+          <select id="ma-mesh">
+            <option value="elephant">elephant.off (5 558 faces)</option>
+            <option value="dumbbell">Haltère (test du goulot)</option>
+            <option value="torus">Tore</option>
+          </select></label>
+        <label>Système / AST
+          <select id="ma-sys">
+            <option value="geodesic">GeodesicDist : Dijkstra sur les faces</option>
+            <option value="euclid">EuclideanDist</option>
+            <option value="cansee">CanSee : visibilité par rayons (BVH)</option>
+            <option value="bottleneck">BottleNeck : Shrinking Ball + widest path</option>
+            <option value="random">RandomLabel</option>
+            <option value="ast">AST libre…</option>
+          </select></label>
+        <label id="ma-ast-wrap" hidden>Expression <input id="ma-ast" value="mul(cansee, sub(geodesic, euclid))" spellcheck="false"></label>
+        <label>Angle max CanSee <output id="ma-angle-out">80°</output>
+          <input type="range" id="ma-angle" min="10" max="90" value="80"></label>
+        <p class="hint">Cliquer sur le maillage pour placer l'observateur (ou la source).</p>
+        <label class="file">Charger un .off / .obj <input type="file" id="ma-file" accept=".off,.obj"></label>
+        <div class="legend"><span>min</span><i class="ramp"></i><span>max</span></div>
+        <details class="fixes">
+          <summary>Pourquoi un portage JS et pas du WASM ?</summary>
+          <p>Compiler CGAL en WebAssembly embarque Boost et GMP : plusieurs Mo à télécharger, pour des systèmes qui n'utilisent
+            que l'adjacence, des centroïdes et des rayons. Le portage garde la même architecture (Mesh / MeshManager / ISystem / AST)
+            mais stocke chaque composant dans un <code>Float32Array</code> colonne plutôt que dans une
+            <code>unordered_map&lt;EntityID, variant&gt;</code>, construit un BVH à plat pour les rayons et tourne dans un
+            Worker : l'interface ne bloque jamais, pour ~15 Ko de code.</p>
+          <p><b>Corrigé au passage</b> : le générateur d'haltère de <code>generate_dumbbell.cpp</code> raccordait l'anneau du tube
+            (rayon r) directement à l'équateur de la sphère (rayon R). On obtenait des cônes, pas des sphères. Les calottes partent
+            maintenant de la latitude où la sphère a le rayon du tube.</p>
+        </details>
+        <a class="btn small" href="https://gitlab.com/alorad/randomgenapi" target="_blank" rel="noopener">Code source</a>
+      </aside>
+      <div class="stage" id="mesh-stage">
+        <div class="summon" data-for="mesh">
+          <img src="assets/sprites/enemie_de_base.gif" alt="" class="px">
+          <button class="btn btn-blood">Réveiller les os</button>
+        </div>
+        <div class="hud" id="mesh-hud"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ CONTACT ═══════════════════════════ -->
+  <footer id="contact" class="section">
+    <h2 class="sec-title"><span class="track">TRACK V</span> Invocation</h2>
+    <div class="footer-grid">
+      <img src="assets/sprites/rampant.gif" alt="" class="px crawler" aria-hidden="true">
+      <div>
+        <p class="big">Un projet, un stage, un boss à dessiner ?</p>
+        <div class="cta">
+          <a class="btn btn-blood" href="https://github.com/thepunisher746000-afk" target="_blank" rel="noopener">GitHub · thepunisher746000-afk</a>
+          <a class="btn" href="https://gitlab.com/alorad" target="_blank" rel="noopener">GitLab · alorad</a>
+        </div>
+      </div>
+    </div>
+    <p class="credits">Tous les sprites sont faits main sous Aseprite. Le site est statique, sans framework ni étape de build.</p>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
