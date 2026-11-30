@@ -2,7 +2,7 @@
 import {
   MeshManager, parseOFF, parseOBJ, makeDumbbell, makeTorus, parseAST,
   EuclideanDist, GeodesicDist, CanSee, BottleNeck, RandomLabel, Addition, Subtraction, Multiplication,
-} from './core.js';
+} from './core.js?v=4';
 
 let mgr = null;
 const MAX_FACES = 400000;

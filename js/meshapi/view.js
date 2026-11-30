@@ -15,7 +15,7 @@ const PRESETS = {
 export async function mountMeshApi(stage, onProgress) {
   const $ = (id) => document.getElementById(id);
   const hud = stage.querySelector('.hud');
-  const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  const worker = new Worker(new URL('./worker.js?v=4', import.meta.url), { type: 'module' });
   let reqId = 0;
   const pending = new Map();
   worker.onmessage = ({ data }) => { const p = pending.get(data.id); pending.delete(data.id); data.ok ? p.res(data) : p.rej(new Error(data.error)); };

@@ -9,10 +9,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=4">
+  <!-- ?v=4 : à incrémenter à chaque mise en ligne (ici, sur main.js en bas, et dans meshapi/view.js + worker.js)
+       pour que les navigateurs ne mélangent pas anciens et nouveaux fichiers du cache de GitHub Pages. -->
   <script type="importmap">
   {
     "imports": {
+      "./js/i18n.js": "./js/i18n.js?v=4",
+      "./js/projects.js": "./js/projects.js?v=4",
+      "./js/splat.js": "./js/splat.js?v=4",
+      "./js/nav.js": "./js/nav.js?v=4",
+      "./js/mapgen.js": "./js/mapgen.js?v=4",
+      "./js/ibb.js": "./js/ibb.js?v=4",
+      "./js/meshapi/view.js": "./js/meshapi/view.js?v=4",
       "three": "https://cdn.jsdelivr.net/npm/three@0.167.1/build/three.module.js",
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.167.1/examples/jsm/",
       "@mkkellogg/gaussian-splats-3d": "https://cdn.jsdelivr.net/npm/@mkkellogg/gaussian-splats-3d@0.4.7/build/gaussian-splats-3d.module.js",
@@ -224,6 +233,6 @@
     <p class="credits" data-i18n="ct.credits">Tous les sprites sont faits main sous Aseprite. Le site est statique, sans framework ni étape de build.</p>
   </footer>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=4"></script>
 </body>
 </html>
