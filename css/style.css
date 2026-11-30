@@ -196,6 +196,8 @@ input[type=file] { font-size: 15px; }
     border: 2px solid var(--stone); touch-action: none; user-select: none; }
 }
 #lava { pointer-events: none; }
+.mail { color: var(--gold); text-decoration: none; border-bottom: 2px solid var(--blood); }
+.mail:hover { color: var(--ember); }
 
 .legend { display: flex; align-items: center; gap: 8px; font: 14px var(--f-px); color: var(--muted); margin: 10px 0; }
 .legend .ramp { flex: 1; height: 12px; background: linear-gradient(90deg, #0b0710, #3a0509, #c0141f, #ff6a13, #f6c544, #efdcb8); }

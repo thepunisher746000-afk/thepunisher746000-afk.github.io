@@ -3,7 +3,7 @@
 export const PROJECTS = [
   {
     title: '3DGS Optimisation',
-    desc: 'Capturer, nettoyer, élaguer et compresser des scènes 3D Gaussian Splatting pour le web : jusqu\'à ×50 plus léger. Portail web, codec GSQ (Morton + VQ + LZMA), banc de mesure PSNR/SSIM.',
+    desc: 'Capturer, nettoyer, élaguer et compresser des scènes 3D Gaussian Splatting pour le web : ×27 plus léger à PSNR ≈ 45 dB (la salle A014 de la démo passe de 122 Mo à 3,7 Mo). Portail web, codec GSQ (Morton + VQ + LZMA), banc de mesure PSNR/SSIM.',
     tags: ['Python', 'NumPy', 'Three.js', '3DGS'],
     cat: ['3d'],
     img: 'assets/sprites/porte.png',
@@ -12,8 +12,8 @@ export const PROJECTS = [
   },
   {
     title: 'MeshAPI (stage 4A)',
-    desc: 'API C++20 de type ECS sur maillages : composants sur les simplexes, systèmes (géodésique, visibilité, goulots par Shrinking Ball, tétraèdres CGAL Mesh_3) composés par un AST.',
-    tags: ['C++20', 'CGAL', 'GLM', 'ECS'],
+    desc: 'API C++26 de type ECS sur maillages : composants sur les simplexes, systèmes (géodésique, visibilité, goulots par Shrinking Ball, tétraèdres CGAL Mesh_3) composés par un AST.',
+    tags: ['C++26', 'CGAL', 'GLM', 'ECS'],
     cat: ['3d'],
     img: 'assets/sprites/enemie_de_base.gif',
     demo: '#ossuaire',
@@ -40,7 +40,7 @@ export const PROJECTS = [
   },
   {
     title: 'Let Me Die',
-    desc: 'Jeu narratif sous Godot 4.6 : un prisonnier, un collectionneur d\'os et plusieurs fins. Dialogues, états de jeu globaux, niveaux dessinés à la main.',
+    desc: 'Metroidvania sombre et narratif sous Godot 4.6 : un prisonnier, un collectionneur d\'os et plusieurs fins. Dialogues, états de jeu globaux, niveaux dessinés à la main.',
     tags: ['Godot 4', 'GDScript', 'Narratif'],
     cat: ['jeu'],
     img: 'assets/sprites/collectionneur.png',
