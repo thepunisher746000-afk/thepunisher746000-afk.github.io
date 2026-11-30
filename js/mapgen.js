@@ -2,6 +2,7 @@
 // Chaîne identique : blue-noise -> Voronoï -> Perlin sur les cellules -> WFC (AIR / TERRE / PIERRE).
 // Les correctifs par rapport au C++ sont marqués  [FIX].
 import { Delaunay } from 'd3-delaunay';
+import { tr } from './i18n.js';
 
 const VIDE = 0, AIR = 1, TERRE = 2, PIERRE = 3, LAVE = 4;
 const BIT = (m) => 1 << m;
@@ -287,7 +288,7 @@ export function mountMapGen() {
     const p = params();
     last = generate(p);
     render(ctx, last, { showCells: $('mg-cells').checked, seed: p.seed });
-    hud.textContent = `${p.n} cellules · ${last.collapses} collapses · ${last.contradictions} contradictions · ${last.ms.toFixed(0)} ms`;
+    hud.textContent = `${p.n} ${tr('cellules', 'cells')} ·${last.collapses} collapses · ${last.contradictions} contradictions · ${last.ms.toFixed(0)} ms`;
   };
   $('mg-n').addEventListener('input', (e) => { $('mg-n-out').value = e.target.value; });
   $('mg-relief').addEventListener('input', (e) => { $('mg-relief-out').value = e.target.value; });

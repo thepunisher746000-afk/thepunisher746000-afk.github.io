@@ -1,35 +1,41 @@
 // Point d'entrée : cartes projets, ambiance (braises, lave), chargement paresseux des démos.
-import { PROJECTS } from './projects.js';
+import { PROJECTS, TAGS_EN } from './projects.js';
+import { initI18n, lang, tr } from './i18n.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ───────────── Cartes du Bestiaire ───────────── */
-function renderCards() {
-  const root = $('#cards');
-  root.innerHTML = PROJECTS.map((p) => `
-    <article class="card reveal" data-cat="${p.cat.join(' ')}">
+/* ───────────── Cartes des projets ───────────── */
+let filter = 'all';
+function applyFilter() {
+  $('#cards').querySelectorAll('.card').forEach((c) =>
+    c.classList.toggle('hide', filter !== 'all' && !c.dataset.cat.split(' ').includes(filter)));
+}
+function renderCards(shown = false) {
+  const en = lang === 'en';
+  $('#cards').innerHTML = PROJECTS.map((p) => `
+    <article class="card reveal${shown ? ' in' : ''}" data-cat="${p.cat.join(' ')}">
       <div class="thumb">
         <img src="${p.img}" alt="" class="px ${p.imgClass || ''}" loading="lazy">
-        ${p.demo ? '<span class="live">▶ JOUABLE ICI</span>' : ''}
+        ${p.demo ? `<span class="live">${tr('▶ JOUABLE ICI', '▶ PLAYABLE HERE')}</span>` : ''}
       </div>
       <div class="body">
-        <h3>${p.title}</h3>
-        <p>${p.desc}</p>
-        <div class="tags">${p.tags.map((t) => `<span>${t}</span>`).join('')}</div>
+        <h3>${(en && p.en?.title) || p.title}</h3>
+        <p>${(en && p.en?.desc) || p.desc}</p>
+        <div class="tags">${p.tags.map((t) => `<span>${(en && TAGS_EN[t]) || t}</span>`).join('')}</div>
         <div class="links">
-          ${p.demo ? `<a class="btn small btn-blood" href="${p.demo}">Essayer</a>` : ''}
+          ${p.demo ? `<a class="btn small btn-blood" href="${p.demo}">${tr('Essayer', 'Try it')}</a>` : ''}
           ${p.repos.map((r) => `<a class="btn small" href="${r.url}" target="_blank" rel="noopener">${r.label}</a>`).join('')}
-          ${p.repos.length ? '' : '<span class="hint">dépôt bientôt public</span>'}
+          ${p.repos.length ? '' : `<span class="hint">${tr('dépôt bientôt public', 'repository coming soon')}</span>`}
         </div>
       </div>
     </article>`).join('');
-
+  applyFilter();
+}
+function setupFilters() {
   document.querySelectorAll('.chip').forEach((chip) => chip.addEventListener('click', () => {
     document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === chip));
-    const f = chip.dataset.f;
-    root.querySelectorAll('.card').forEach((c) =>
-      c.classList.toggle('hide', f !== 'all' && !c.dataset.cat.split(' ').includes(f)));
+    filter = chip.dataset.f; applyFilter();
   }));
 }
 
@@ -185,12 +191,15 @@ function summon(name, loader) {
     } catch (err) {
       console.error(err);
       btn.disabled = false; bar.remove();
-      btn.textContent = 'Échec du rituel : réessayer';
+      btn.textContent = tr('Échec du chargement : réessayer', 'Loading failed: try again');
     }
   });
 }
 
+initI18n();
 renderCards();
+setupFilters();
+addEventListener('langchange', () => renderCards(true));
 embers();
 lava();
 reveals();

@@ -1,9 +1,10 @@
 // Liste des projets : modifier ici pour ajouter, retirer ou réordonner une carte.
-// cat : 3d | jeu | vision | web (filtres du Bestiaire)
+// cat : 3d | jeu | vision | web (filtres). en : titre / texte en anglais (sinon le français est repris).
 export const PROJECTS = [
   {
     title: '3DGS Optimisation',
     desc: 'Capturer, nettoyer, élaguer et compresser des scènes 3D Gaussian Splatting pour le web : ×27 plus léger à PSNR ≈ 45 dB (la salle A014 de la démo passe de 122 Mo à 3,7 Mo). Portail web, codec GSQ (Morton + VQ + LZMA), banc de mesure PSNR/SSIM.',
+    en: { desc: 'Capturing, cleaning, pruning and compressing 3D Gaussian Splatting scenes for the web: 27× smaller at PSNR ≈ 45 dB (the A014 room in the demo goes from 122 MB to 3.7 MB). Web portal, GSQ codec (Morton + VQ + LZMA), PSNR/SSIM benchmark.' },
     tags: ['Python', 'NumPy', 'Three.js', '3DGS'],
     cat: ['3d'],
     img: 'assets/sprites/porte.png',
@@ -13,6 +14,8 @@ export const PROJECTS = [
   {
     title: 'MeshAPI (stage 4A)',
     desc: 'API C++26 de type ECS sur maillages : composants sur les simplexes, systèmes (géodésique, visibilité, goulots par Shrinking Ball, tétraèdres CGAL Mesh_3) composés par un AST.',
+    en: { title: 'MeshAPI (4th-year internship)',
+      desc: 'ECS-style C++26 API for meshes: components on simplices, systems (geodesics, visibility, bottlenecks via Shrinking Ball, CGAL Mesh_3 tetrahedra) composed through an AST.' },
     tags: ['C++26', 'CGAL', 'GLM', 'ECS'],
     cat: ['3d'],
     img: 'assets/sprites/enemie_de_base.gif',
@@ -22,6 +25,8 @@ export const PROJECTS = [
   {
     title: 'Terrain Voronoï / WFC',
     desc: 'Projet S8 : terrain 2D en coupe. Blue-noise (LDBN), diagramme de Voronoï CGAL, bruit de Perlin par cellule, puis Wave Function Collapse sur les matières.',
+    en: { title: 'Voronoi / WFC terrain',
+      desc: 'Semester 8 project: 2D terrain cross-section. Blue-noise (LDBN), CGAL Voronoi diagram, per-cell Perlin noise, then Wave Function Collapse on materials.' },
     tags: ['C++', 'CGAL', 'WFC', 'Perlin'],
     cat: ['3d', 'jeu'],
     img: 'assets/sprites/bouledefeu.gif',
@@ -31,6 +36,7 @@ export const PROJECTS = [
   {
     title: 'Impossible Battle Boss',
     desc: 'Le boss est invincible, le but est de survivre. Jeu de plateforme en C++/OpenGL avec IA du boss, physique maison, et tout le pixel art fait main.',
+    en: { desc: 'The boss is invincible; the goal is to survive. C++/OpenGL platformer with boss AI, home-made physics and fully hand-drawn pixel art.' },
     tags: ['C++20', 'OpenGL', 'Pixel art', 'IA'],
     cat: ['jeu'],
     img: 'assets/sprites/ibb_screenshot.png',
@@ -41,6 +47,7 @@ export const PROJECTS = [
   {
     title: 'Let Me Die',
     desc: 'Metroidvania sombre et narratif sous Godot 4.6 : un prisonnier, un collectionneur d\'os et plusieurs fins. Dialogues, états de jeu globaux, niveaux dessinés à la main.',
+    en: { desc: 'Dark, story-driven metroidvania made with Godot 4.6: a prisoner, a bone collector and several endings. Dialogue, global game states, hand-drawn levels.' },
     tags: ['Godot 4', 'GDScript', 'Narratif'],
     cat: ['jeu'],
     img: 'assets/sprites/collectionneur.png',
@@ -50,6 +57,8 @@ export const PROJECTS = [
   {
     title: 'ReVA : réalité augmentée',
     desc: 'Suivi d\'une feuille A4 en temps réel avec OpenCV, Otsu codé à la main, suivi par les bords robuste aux occlusions, puis incrustation 3D. Inclut un mode banc de test automatique.',
+    en: { title: 'ReVA: augmented reality',
+      desc: 'Real-time tracking of an A4 sheet with OpenCV, hand-written Otsu thresholding, edge-based tracking robust to occlusions, then 3D overlay. Includes an automatic benchmark mode.' },
     tags: ['C++', 'OpenCV', 'AR'],
     cat: ['vision', '3d'],
     img: 'assets/sprites/proj_IA_attaque.gif',
@@ -58,6 +67,7 @@ export const PROJECTS = [
   {
     title: 'XPilot',
     desc: 'Jeu multijoueur client/serveur : réseau, synchronisation d\'état et rendu côté client.',
+    en: { desc: 'Client/server multiplayer game: networking, state synchronisation and client-side rendering.' },
     tags: ['C', 'Réseau', 'Client/Serveur'],
     cat: ['jeu'],
     img: 'assets/sprites/mob_de_base_att.gif',
@@ -66,9 +76,13 @@ export const PROJECTS = [
   {
     title: 'CinéExplorer',
     desc: 'Plateforme de découverte de films (IMDB) avec une architecture hybride : SQLite pour le relationnel, replica set MongoDB à 3 nœuds pour les fiches. Django et Chart.js.',
+    en: { desc: 'Movie discovery platform (IMDB) with a hybrid architecture: SQLite for relational data, a 3-node MongoDB replica set for movie records. Django and Chart.js.' },
     tags: ['Django', 'MongoDB', 'SQLite'],
     cat: ['web'],
     img: 'assets/sprites/rampant.gif',
     repos: [{ label: 'GitHub', url: 'https://github.com/thepunisher746000-afk/cineexplorer' }],
   },
 ];
+
+// Étiquettes traduites
+export const TAGS_EN = { IA: 'AI', Narratif: 'Narrative', 'Réseau': 'Networking', 'Client/Serveur': 'Client/Server' };

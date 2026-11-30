@@ -61,6 +61,10 @@ code { font-family: var(--f-body); color: var(--gold); background: rgba(0,0,0,.4
 .topbar nav a b { color: var(--blood); margin-right: 4px; }
 .topbar nav a:hover { color: var(--void); background: var(--gold); }
 .topbar nav a:hover b { color: var(--blood-dd); }
+.topbar nav { margin-left: auto; }
+.lang { font: 700 16px var(--f-px); color: var(--gold); background: var(--crypt); border: 2px solid var(--stone);
+  padding: 2px 8px; cursor: pointer; letter-spacing: 1px; }
+.lang:hover { color: var(--void); background: var(--gold); border-color: var(--gold); }
 
 /* ═══ Hero ═══ */
 #hero {
@@ -219,7 +223,7 @@ label.file { cursor: pointer; }
   .hero-skel, .hero-reaper { width: 84px; bottom: 90px; }
   .topbar nav a { font-size: 15px; padding: 2px 6px; }
 }
-@media (max-width: 640px) { .topbar nav { display: none; } body { font-size: 20px; } }
+@media (max-width: 640px) { .topbar nav { display: none; } .lang { margin-left: auto; } body { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) {
   .metal, .live, .boss-fire { animation: none; } .reveal { opacity: 1; transform: none; transition: none; }
 }

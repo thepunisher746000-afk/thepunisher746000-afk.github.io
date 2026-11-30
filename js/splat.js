@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as GS from '@mkkellogg/gaussian-splats-3d';
 import { FirstPerson } from './nav.js';
+import { tr } from './i18n.js';
 
 async function fetchWithProgress(url, onProgress) {
   const res = await fetch(url);
@@ -125,7 +126,7 @@ export async function mountSplat(stage, url, onProgress) {
     viewer.update(); viewer.render();
     frames++; acc += dt;
     if (acc > 500) {
-      hud.textContent = `${Math.round((frames * 1000) / acc)} FPS · 114k gaussiennes · vue ${poseIdx + 1}/${cams.poses.length} · chargé en ${(tLoad / 1000).toFixed(1)} s`;
+      hud.textContent = `${Math.round((frames * 1000) / acc)} FPS · 114k ${tr('gaussiennes', 'Gaussians')} · ${tr('vue', 'view')} ${poseIdx + 1}/${cams.poses.length} · ${tr('chargé en', 'loaded in')} ${(tLoad / 1000).toFixed(1)} s`;
       frames = 0; acc = 0;
     }
   };

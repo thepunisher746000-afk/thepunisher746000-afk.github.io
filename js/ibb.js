@@ -3,6 +3,8 @@
 // (attaque de la zone où se trouve le joueur ou invocation de boules de feu), mêmes minions guidés par A*.
 // Les sprites viennent d'un atlas (assets/ibb) ; les masques de frappe du bras sont précalculés.
 
+import { tr } from './i18n.js';
+
 const XM = 600, YM = 450, ROWS = 12, COLS = 15;
 const XS = (XM / COLS) | 0, YS = (YM / ROWS) | 0;
 const MAP = [
@@ -240,16 +242,18 @@ export async function mountIBB(stage, onProgress) {
       ctx.strokeStyle = '#efdcb8'; ctx.lineWidth = 2; ctx.strokeRect(10 + i * 16, 10, 12, 12);
     }
     ctx.font = '22px VT323, monospace'; ctx.textAlign = 'right'; ctx.fillStyle = '#efdcb8';
-    ctx.fillText(`${time.toFixed(1)} s   record ${best.toFixed(1)} s`, XM - 10, 24);
+    ctx.fillText(`${time.toFixed(1)} s   ${tr('record', 'best')} ${best.toFixed(1)} s`, XM - 10, 24);
     if (over) {
       ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 0, XM, YM); ctx.textAlign = 'center';
       ctx.font = '64px "Metal Mania", serif'; ctx.fillStyle = '#c0141f'; ctx.fillText('GAME OVER', XM / 2, YM / 2 - 30);
       ctx.font = '26px VT323, monospace'; ctx.fillStyle = '#efdcb8';
-      ctx.fillText(`Survie : ${time.toFixed(1)} s   (record : ${best.toFixed(1)} s)`, XM / 2, YM / 2 + 14);
-      ctx.fillStyle = '#9a8f86'; ctx.fillText('Clic, R ou Entrée pour rejouer', XM / 2, YM / 2 + 44);
+      ctx.fillText(tr(`Survie : ${time.toFixed(1)} s   (record : ${best.toFixed(1)} s)`,
+        `Survived: ${time.toFixed(1)} s   (best: ${best.toFixed(1)} s)`), XM / 2, YM / 2 + 14);
+      ctx.fillStyle = '#9a8f86'; ctx.fillText(tr('Clic, R ou Entrée pour rejouer', 'Click, R or Enter to play again'), XM / 2, YM / 2 + 44);
     } else if (document.activeElement !== cv && !touchMode) {
       ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, YM / 2 - 26, XM, 44); ctx.textAlign = 'center';
-      ctx.font = '26px VT323, monospace'; ctx.fillStyle = '#f6c544'; ctx.fillText('Pause : cliquer dans le jeu pour reprendre', XM / 2, YM / 2 + 4);
+      ctx.font = '26px VT323, monospace'; ctx.fillStyle = '#f6c544';
+      ctx.fillText(tr('Pause : cliquer dans le jeu pour reprendre', 'Paused: click in the game to resume'), XM / 2, YM / 2 + 4);
     }
   }
 

@@ -26,7 +26,8 @@ Pas besoin d'en-têtes COOP/COEP : le visualiseur 3DGS détecte `crossOriginIsol
 index.html            sections : hero, projets, 3DGS, génération procédurale, MeshAPI, jeu, contact
 js/ibb.js             Impossible Battle Boss allégé (physique, IA du boss, minions A*) ; sprites dans assets/ibb/
 css/style.css         palette, bordures « pixel », mise en page
-js/projects.js        ← LA liste des projets (titre, texte, tags, sprite, liens git) : éditer ici
+js/projects.js        ← LA liste des projets (titre, texte FR + champ en, tags, sprite, liens git) : éditer ici
+js/i18n.js            bouton FR/EN : traductions anglaises des éléments marqués data-i18n, tr('fr','en') pour le JS
 js/main.js            cartes, filtres, braises, lave (surface à ressorts, gouttes, bulles), chargement paresseux des démos
 js/splat.js, nav.js   visualiseur 3DGS (three + gaussian-splats-3d, nav reprise de 3dgs-optimisation/viewer)
 js/mapgen.js          portage de projetS8/projet8 (Voronoï + Perlin + WFC)

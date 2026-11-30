@@ -1,6 +1,7 @@
 // L'Ossuaire : affichage three.js des composants MeshAPI calculés dans le worker.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { tr } from '../i18n.js';
 
 const RAMP = ['#0b0710', '#3a0509', '#c0141f', '#ff6a13', '#f6c544', '#efdcb8'].map((c) => new THREE.Color(c));
 function ramp(t, out) {
@@ -48,7 +49,7 @@ export async function mountMeshApi(stage, onProgress) {
   const exprOf = () => ($('ma-sys').value === 'ast' ? $('ma-ast').value : PRESETS[$('ma-sys').value]);
 
   async function load(spec) {
-    hud.textContent = 'Chargement du maillage…';
+    hud.textContent = tr('Chargement du maillage…', 'Loading mesh…');
     const r = await call({ type: 'load', spec });
     info = r;
     const { pos, idx } = r, nF = idx.length / 3;
@@ -93,7 +94,7 @@ export async function mountMeshApi(stage, onProgress) {
       col.needsUpdate = true;
       marker.position.fromArray(r.observer);
       const s = info.stats;
-      hud.textContent = `${s.nV} sommets · ${s.nF} faces · ${s.watertight ? 'étanche' : 'non étanche'} · BVH ${s.bvhMs.toFixed(0)} ms\n`
+      hud.textContent = `${s.nV} ${tr('sommets', 'vertices')} · ${s.nF} faces · ${s.watertight ? tr('étanche', 'watertight') : tr('non étanche', 'not watertight')} ·BVH ${s.bvhMs.toFixed(0)} ms\n`
         + `${r.out} : ${r.ms.toFixed(1)} ms · min ${r.min.toFixed(3)} · max ${r.max.toFixed(3)}`;
     } catch (err) {
       hud.textContent = `⚠ ${err.message}`;
