@@ -9,19 +9,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
-  <!-- ?v=4 : à incrémenter à chaque mise en ligne (ici, sur main.js en bas, et dans meshapi/view.js + worker.js)
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <!-- ?v=5 : à incrémenter à chaque mise en ligne (ici, sur main.js en bas, et dans meshapi/view.js + worker.js)
        pour que les navigateurs ne mélangent pas anciens et nouveaux fichiers du cache de GitHub Pages. -->
   <script type="importmap">
   {
     "imports": {
-      "./js/i18n.js": "./js/i18n.js?v=4",
-      "./js/projects.js": "./js/projects.js?v=4",
-      "./js/splat.js": "./js/splat.js?v=4",
-      "./js/nav.js": "./js/nav.js?v=4",
-      "./js/mapgen.js": "./js/mapgen.js?v=4",
-      "./js/ibb.js": "./js/ibb.js?v=4",
-      "./js/meshapi/view.js": "./js/meshapi/view.js?v=4",
+      "./js/i18n.js": "./js/i18n.js?v=5",
+      "./js/projects.js": "./js/projects.js?v=5",
+      "./js/splat.js": "./js/splat.js?v=5",
+      "./js/nav.js": "./js/nav.js?v=5",
+      "./js/mapgen.js": "./js/mapgen.js?v=5",
+      "./js/ibb.js": "./js/ibb.js?v=5",
+      "./js/meshapi/view.js": "./js/meshapi/view.js?v=5",
       "three": "https://cdn.jsdelivr.net/npm/three@0.167.1/build/three.module.js",
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.167.1/examples/jsm/",
       "@mkkellogg/gaussian-splats-3d": "https://cdn.jsdelivr.net/npm/@mkkellogg/gaussian-splats-3d@0.4.7/build/gaussian-splats-3d.module.js",
@@ -105,6 +105,7 @@
         <div class="row">
           <button class="btn small" id="splat-prev" title="Position filmée précédente (P)" data-i18n="gs.prev" data-i18n-title="gs.prevT">◀ Vue filmée</button>
           <button class="btn small" id="splat-next" title="Position filmée suivante (N)" data-i18n="gs.next" data-i18n-title="gs.nextT">Suivante ▶</button>
+          <button class="btn small" id="splat-reset" title="Revenir à la vue de départ (R)" data-i18n="gs.reset" data-i18n-title="gs.resetT">⟲ Reset</button>
         </div>
         <p class="hint" data-i18n="gs.hint">La reconstruction n'est fidèle que près des positions filmées : ces boutons y ramènent.</p>
         <a class="btn small" href="https://github.com/thepunisher746000-afk/3dgs-optimisation" target="_blank" rel="noopener" data-i18n="src">Code source</a>
@@ -201,6 +202,7 @@
         <ul class="stats">
           <li data-i18n="ibb.move"><span>Bouger</span>Q / D ou ← →</li>
           <li data-i18n="ibb.jump"><span>Sauter</span>Z, Espace ou ↑</li>
+          <li data-i18n="ibb.climb"><span>Grimper</span>↑ / ↓ (ou Z / S) contre les murs d'os, Espace pour sauter</li>
           <li data-i18n="ibb.hit"><span>Frapper</span>clic, J ou X</li>
         </ul>
         <p class="hint" data-i18n="ibb.hint">Version web allégée du jeu C++ / olcPixelGameEngine : même arène, mêmes sprites, même IA du boss
@@ -233,6 +235,6 @@
     <p class="credits" data-i18n="ct.credits">Tous les sprites sont faits main sous Aseprite. Le site est statique, sans framework ni étape de build.</p>
   </footer>
 
-  <script type="module" src="js/main.js?v=4"></script>
+  <script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>

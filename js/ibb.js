@@ -21,17 +21,28 @@ const MAP = [
   [4,0,0,0,0,0,0,0,0,0,0,0,0,0,4],
   [1,3,3,3,3,3,0,0,0,3,3,3,3,3,3],
 ];
-const ONEWAY = 3;
-const GRAVITY = 1400, MAX_FALL = 700, SPEED = 180, JUMP = 680;
+const ONEWAY = 3, LADDER = 4;
+// Version web : joueur et boss 20 % plus lents que dans le jeu C++ (180 px/s, 0,1 s/frame), saut 20 % moins haut
+// (hauteur v²/2g : 680 · √0,8 ≈ 608 px/s -> ~132 px au lieu de ~165).
+const GRAVITY = 1400, MAX_FALL = 700, SPEED = 144, JUMP = 608, CLIMB = 110;
 const SPAWN = { x: 120, y: 300 }, HP = 5, INVULN = 1.2, ATK_ACTIVE = 3;
-const BOSS_IDLE = 2.5, BOSS_HIT0 = 4, BOSS_HIT1 = 11;
+const BOSS_FRAME = 0.125, BOSS_IDLE = 3.125, BOSS_HIT0 = 4, BOSS_HIT1 = 11;
 const MINION_SPEED = 70, MAX_MINIONS = 3;
 // hitbox du joueur dans le repère de la frame idle (69x83), pieds à y = 76
 const AX = 30, AY = 76, HB = { l: AX - 18, t: 14, r: AX + 18, b: AY };
 
 const tiles = [];
 MAP.forEach((row, i) => row.forEach((v, j) => { if (v) tiles.push({ l: j * XS, t: i * YS, r: j * XS + XS, b: i * YS + YS, type: v }); }));
+// Le sol couvre aussi les dents d'os blanches qui débordent sur la fosse (x 238-275 et 328-365 dans le décor)
+tiles.push({ l: 6 * XS, t: 11 * YS, r: 276, b: 12 * YS, type: ONEWAY }, { l: 328, t: 11 * YS, r: 9 * XS, b: 12 * YS, type: ONEWAY });
 const overlaps = (l, t, r, b, o) => l < o.r && r > o.l && t < o.b && b > o.t;
+// Murs d'os (cases 4) = échelles : on grimpe en se collant contre eux. Le haut de l'échelle se prolonge d'une case
+// pour pouvoir prendre pied sur la plateforme au-dessus.
+const ladders = [];
+for (let j = 0; j < COLS; j++) {
+  const rows = MAP.map((r, i) => (r[j] === LADDER ? i : -1)).filter((i) => i >= 0);
+  if (rows.length) ladders.push({ l: j * XS, r: j * XS + XS, top: Math.min(...rows) * YS - YS, bot: (Math.max(...rows) + 1) * YS });
+}
 
 export async function mountIBB(stage, onProgress) {
   const base = 'assets/ibb/';
@@ -71,14 +82,15 @@ export async function mountIBB(stage, onProgress) {
   stage.appendChild(cv);
   const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
   const touch = document.createElement('div'); touch.className = 'ibb-touch';
-  touch.innerHTML = '<button data-k="left">◀</button><button data-k="right">▶</button><span></span><button data-k="jump">▲</button><button data-k="atk">⚔</button>';
+  touch.innerHTML = '<button data-k="left">◀</button><button data-k="right">▶</button><span></span><button data-k="down">▼</button><button data-k="up">▲</button><button data-k="atk">⚔</button>';
   stage.appendChild(touch);
 
   // ── entrées : capturées seulement quand le jeu a le focus ──
   const held = new Set(); let jumpPressed = false, atkPressed = false;
   const KEYS = { arrowleft: 'left', q: 'left', a: 'left', arrowright: 'right', d: 'right',
-    arrowup: 'jump', z: 'jump', w: 'jump', ' ': 'jump', j: 'atk', x: 'atk', enter: 'restart', r: 'restart' };
-  const press = (k) => { if (k === 'jump') jumpPressed = true; else if (k === 'atk') atkPressed = true; else if (k === 'restart') { if (over) restart(); } held.add(k); };
+    arrowup: 'up', z: 'up', w: 'up', arrowdown: 'down', s: 'down', ' ': 'jump', j: 'atk', x: 'atk', enter: 'restart', r: 'restart' };
+  // ↑ / Z / W : saute, ou grimpe contre un mur d'os ; Espace : saute toujours (y compris depuis l'échelle)
+  const press = (k) => { if (k === 'jump' || k === 'up') jumpPressed = true; else if (k === 'atk') atkPressed = true; else if (k === 'restart') { if (over) restart(); } held.add(k); };
   cv.addEventListener('keydown', (e) => { const k = KEYS[e.key.toLowerCase()]; if (!k) return; e.preventDefault(); if (!e.repeat) press(k); });
   cv.addEventListener('keyup', (e) => { const k = KEYS[e.key.toLowerCase()]; if (k) held.delete(k); });
   cv.addEventListener('blur', () => held.clear());
@@ -90,16 +102,17 @@ export async function mountIBB(stage, onProgress) {
   });
 
   // ── état ──
-  const P = { x: 0, y: 0, vx: 0, vy: 0, hp: HP, right: true, atk: false, ground: false, inv: 0, st: 'idle_right', fc: 0, ft: 0 };
+  const P = { x: 0, y: 0, vx: 0, vy: 0, hp: HP, right: true, atk: false, ground: false, climb: false, coyote: 1, inv: 0, st: 'idle_right', fc: 0, ft: 0 };
   const B = { st: 'idle', fc: 0, ft: 0, idle: 0, fire: 0, zone: 0 };
   let minions = [], time = 0, over = false, groundF = 0, groundT = 0;
   let best = +localStorage.getItem('ibb-best') || 0;
+  cv.ibb = { P, B };   // accès de débogage depuis la console
 
   const pBox = () => ({ l: P.x + HB.l, t: P.y + HB.t, r: P.x + HB.r, b: P.y + HB.b });
   const pCenter = () => { const b = pBox(); return { x: (b.l + b.r) / 2, y: (b.t + b.b) / 2 }; };
   const pDraw = () => ({ x: P.x + anim[P.st].off.x, y: P.y + anim[P.st].off.y });
   const setP = (st) => { if (st !== P.st) { P.st = st; P.fc = 0; P.ft = 0; } };
-  const respawn = () => { Object.assign(P, { x: SPAWN.x, y: SPAWN.y, vx: 0, vy: 0, ground: false, atk: false }); setP(P.right ? 'idle_right' : 'idle_left'); };
+  const respawn = () => { Object.assign(P, { x: SPAWN.x, y: SPAWN.y, vx: 0, vy: 0, ground: false, climb: false, coyote: 1, atk: false }); setP(P.right ? 'idle_right' : 'idle_left'); };
   const damage = (n) => { if (P.inv > 0 || P.hp <= 0) return; P.hp = Math.max(0, P.hp - n); P.inv = INVULN; };
   function restart() {
     minions = []; P.hp = HP; P.inv = 0; P.right = true; respawn();
@@ -127,7 +140,7 @@ export async function mountIBB(stage, onProgress) {
     for (const o of tiles) {
       if (!overlaps(b.l + 0.5, b.t, b.r - 0.5, b.b, o)) continue;
       if (o.type === ONEWAY) {
-        if (P.vy >= 0 && prevBottom <= o.t + 0.5) { P.y -= b.b - o.t; P.vy = 0; P.ground = true; }
+        if (!P.climb && P.vy >= 0 && prevBottom <= o.t + 0.5) { P.y -= b.b - o.t; P.vy = 0; P.ground = true; }
       } else if (P.vy > 0) { P.y -= b.b - o.t; P.vy = 0; P.ground = true; }
       else if (P.vy < 0) { P.y += o.b - b.t; P.vy = 0; }
       b = pBox();
@@ -142,12 +155,38 @@ export async function mountIBB(stage, onProgress) {
     const ix = l && !r ? -1 : r && !l ? 1 : 0;
     if (!P.atk && ix) P.right = ix > 0;
     P.vx = ix * SPEED;
-    if (jumpPressed && P.ground) { P.vy = -JUMP; P.ground = false; }
-    for (let rem = Math.min(dt, 0.25); rem > 0; rem -= 1 / 120) {
-      const s = Math.min(rem, 1 / 120);
-      P.vy = Math.min(P.vy + GRAVITY * s, MAX_FALL);
-      moveAndCollide(s);
+    // échelle touchée : hitbox collée au mur d'os (à 3 px près) et pieds dans la hauteur de l'échelle
+    const up = held.has('up'), down = held.has('down');
+    // (avec ↓, on peut aussi attraper l'échelle depuis la plateforme qui est à son sommet)
+    const ladderAt = () => {
+      const b = pBox(), eps = down ? -1 : 0.5;
+      return ladders.find((L) => (b.l <= L.r + 3 && b.r >= L.l - 3) && b.b > L.top + eps && b.b - HB.b + HB.t < L.bot);
+    };
+    let L = ladderAt();
+    if (L && (up || (down && pBox().b < L.bot - 1)) && !P.climb) P.climb = true;   // ↓ : pas quand on est déjà en bas
+    if (!L) P.climb = false;
+    if (P.climb) {
+      if (jumpPressed && !held.has('up')) { P.climb = false; P.vy = -JUMP; }      // Espace : saut depuis l'échelle
+      else { P.vy = up ? -CLIMB : down ? CLIMB : 0; P.vx *= 0.6; jumpPressed = false; }
     }
+    // au sol = posé pendant l'un des sous-pas de la frame précédente, avec ~80 ms de tolérance
+    if (jumpPressed && !P.climb && P.coyote < 0.08 && P.vy >= 0) { P.vy = -JUMP; P.ground = false; P.coyote = 1; }
+    let grounded = false;
+    for (let rem = Math.min(dt, 0.25); rem > 1e-6; rem -= 1 / 120) {
+      const s = Math.min(rem, 1 / 120);
+      if (!P.climb) P.vy = Math.min(P.vy + GRAVITY * s, MAX_FALL);
+      moveAndCollide(s);
+      grounded ||= P.ground;
+      if (P.climb) {
+        L = ladderAt();
+        const b = pBox();
+        if (!L) { P.climb = false; continue; }
+        if (b.b <= L.top + 0.5 && P.vy < 0) { P.y += L.top - b.b; P.vy = 0; P.climb = false; }  // en haut : on prend pied
+        else if (b.b >= L.bot && P.vy > 0) { P.y -= b.b - L.bot; P.vy = 0; P.climb = false; P.ground = true; grounded = true; } // en bas
+      }
+    }
+    P.ground = grounded;
+    P.coyote = grounded ? 0 : P.coyote + dt;
     if (pBox().t > YM) { damage(1); respawn(); }   // chute dans la fosse de lave
     const idleOrWalk = () => { if (!P.atk) setP(`${ix ? 'walk' : 'idle'}_${P.right ? 'right' : 'left'}`); };
     idleOrWalk();
@@ -160,8 +199,9 @@ export async function mountIBB(stage, onProgress) {
   }
 
   function updateBoss(dt) {
-    B.ft += dt; B.idle += dt;
-    if (B.ft >= 0.1) { B.ft = 0; B.fc++; B.fire = (B.fire + 1) % 6; }
+    B.ft += dt; B.idle += dt; B.fireT = (B.fireT || 0) + dt;
+    if (B.ft >= BOSS_FRAME) { B.ft = 0; B.fc++; }
+    if (B.fireT >= 0.1) { B.fireT = 0; B.fire = (B.fire + 1) % 6; }   // les flammes gardent leur rythme
     if (B.st === 'idle') {
       if (B.idle >= BOSS_IDLE) {
         B.idle = 0; B.fc = 0; B.ft = 0;

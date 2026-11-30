@@ -103,7 +103,10 @@ export async function mountSplat(stage, url, onProgress) {
   }));
   document.getElementById('splat-prev').addEventListener('click', () => goTo(poseIdx - 1));
   document.getElementById('splat-next').addEventListener('click', () => goTo(poseIdx + 1));
+  const reset = () => { nav.speed = 0.6; goTo(0); };   // vue de départ
+  document.getElementById('splat-reset').addEventListener('click', reset);
   stage.addEventListener('keydown', (e) => {
+    if (e.key === 'r' || e.key === 'R') reset();
     if (e.key === 'n' || e.key === 'N') goTo(poseIdx + 1);
     if (e.key === 'p' || e.key === 'P') goTo(poseIdx - 1);
   });

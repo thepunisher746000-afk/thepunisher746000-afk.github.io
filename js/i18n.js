@@ -28,6 +28,7 @@ const EN = {
   'gs.helpfp': 'Click in the scene, then W/A/S/D (or Z/Q/S/D) to walk · E/C to go up/down · drag to look · Shift: faster · wheel: speed.',
   'gs.prev': '◀ Filmed view', 'gs.prevT': 'Previous filmed position (P)',
   'gs.next': 'Next ▶', 'gs.nextT': 'Next filmed position (N)',
+  'gs.reset': '⟲ Reset', 'gs.resetT': 'Back to the starting view (R)',
   'gs.hint': 'The reconstruction is only accurate near the filmed positions: these buttons take you back there.',
   'gs.open': 'Open the door <small>(3.7 MB)</small>',
 
@@ -53,6 +54,7 @@ const EN = {
   'ibb.p': 'The boss cannot die. It strikes the area you are standing in or summons fireballs that hunt you down. One hammer blow destroys them. Falling into the pit costs a life point.',
   'ibb.move': '<span>Move</span>A / D or ← →',
   'ibb.jump': '<span>Jump</span>W, Space or ↑',
+  'ibb.climb': '<span>Climb</span>↑ / ↓ (or W / S) against the bone walls, Space to jump off',
   'ibb.hit': '<span>Strike</span>click, J or X',
   'ibb.hint': 'Lighter web version of the C++ / olcPixelGameEngine game: same arena, same sprites, same boss and minion AI (A*), without the menu.',
   'ibb.open': 'Start the game <small>(0.4 MB)</small>',

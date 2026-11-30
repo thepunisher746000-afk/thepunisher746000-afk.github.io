@@ -15,7 +15,7 @@ const PRESETS = {
 export async function mountMeshApi(stage, onProgress) {
   const $ = (id) => document.getElementById(id);
   const hud = stage.querySelector('.hud');
-  const worker = new Worker(new URL('./worker.js?v=4', import.meta.url), { type: 'module' });
+  const worker = new Worker(new URL('./worker.js?v=5', import.meta.url), { type: 'module' });
   let reqId = 0;
   const pending = new Map();
   worker.onmessage = ({ data }) => { const p = pending.get(data.id); pending.delete(data.id); data.ok ? p.res(data) : p.rej(new Error(data.error)); };
@@ -94,7 +94,7 @@ export async function mountMeshApi(stage, onProgress) {
       col.needsUpdate = true;
       marker.position.fromArray(r.observer);
       const s = info.stats;
-      hud.textContent = `${s.nV} ${tr('sommets', 'vertices')} · ${s.nF} faces · ${s.watertight ? tr('étanche', 'watertight') : tr('non étanche', 'not watertight')} ·BVH ${s.bvhMs.toFixed(0)} ms\n`
+      hud.textContent = `${s.nV} ${tr('sommets', 'vertices')} · ${s.nF} faces · ${s.watertight ? tr('étanche', 'watertight') : tr('non étanche', 'not watertight')} · BVH ${s.bvhMs.toFixed(0)} ms\n`
         + `${r.out} : ${r.ms.toFixed(1)} ms · min ${r.min.toFixed(3)} · max ${r.max.toFixed(3)}`;
     } catch (err) {
       hud.textContent = `⚠ ${err.message}`;

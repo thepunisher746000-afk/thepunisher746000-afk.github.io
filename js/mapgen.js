@@ -205,7 +205,7 @@ export function generate({ seed = 1000, n = 700, relief = 0.6, original = false 
   // Décor (site uniquement) : poches d'air profondes -> lave
   if (!original) for (let i = 0; i < n; i++) if (m[i] === AIR && cy[i] > H * 0.8 && cy[i] > surf(cx[i]) + 4) m[i] = LAVE;
 
-  return { n, sites, delaunay, cx, cy, m, contradictions, collapses, ms: performance.now() - t0 };
+  return { n, sites, delaunay, cx, cy, m, original, contradictions, collapses, ms: performance.now() - t0 };
 }
 
 /* ───────────── Rendu pixel art ───────────── */
@@ -236,7 +236,7 @@ export function render(ctx, g, { showCells = false, seed = 0 } = {}) {
     const edge = solid(v) && ((x > 0 && !solid(mat[i - 1])) || (x < PXW - 1 && !solid(mat[i + 1])) || !solid(above) || (y < PXH - 1 && !solid(mat[i + PXW])));
     let c;
     if (v === AIR || v === VIDE) {
-      if (y < firstSolid[x]) {
+      if (y < firstSolid[x] && !g.original) {     // version S8 : pas de ciel, l'air reste noir
         const t = y / PXH, dither = ((x + y) & 1) * 0.04;
         c = C.sky0.map((a, k) => Math.round(a + (C.sky1[k] - a) * Math.min(1, t * 1.4 + dither)));
         if (h(x, y, 3) > 0.995 && y < PXH * 0.5) c = C.star;
@@ -258,6 +258,7 @@ export function render(ctx, g, { showCells = false, seed = 0 } = {}) {
     put(i, c);
   }
 
+  if (g.original) { ctx.putImageData(img, 0, 0); return; }
   // Lune
   const mx = Math.round(PXW * 0.82), my = 26;
   for (let y = -10; y <= 10; y++) for (let x = -10; x <= 10; x++) {
@@ -288,7 +289,7 @@ export function mountMapGen() {
     const p = params();
     last = generate(p);
     render(ctx, last, { showCells: $('mg-cells').checked, seed: p.seed });
-    hud.textContent = `${p.n} ${tr('cellules', 'cells')} ·${last.collapses} collapses · ${last.contradictions} contradictions · ${last.ms.toFixed(0)} ms`;
+    hud.textContent = `${p.n} ${tr('cellules', 'cells')} · ${last.collapses} collapses · ${last.contradictions} contradictions · ${last.ms.toFixed(0)} ms`;
   };
   $('mg-n').addEventListener('input', (e) => { $('mg-n-out').value = e.target.value; });
   $('mg-relief').addEventListener('input', (e) => { $('mg-relief-out').value = e.target.value; });
